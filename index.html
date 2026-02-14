@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at top, #ffe6f0, #ffb6d5);
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  .container {
+    text-align: center;
+    position: relative;
+    width: min(560px, 92vw);
+    padding: 40px 20px 40px;
+    border-radius: 22px;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  }
+
+  h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .subtext {
+    font-size: 20px;
+    margin-bottom: 25px;
+    min-height: 28px;
+    transition: 0.3s ease;
+    font-weight: 500;
+    position: relative;
+    z-index: 3;
+  }
+
+  .stage {
+    position: relative;
+    height: 240px;
+  }
+
+  button {
+    padding: 14px 28px;
+    font-size: 18px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+    user-select: none;
+  }
+
+  #yesBtn {
+    background: #ff2d6f;
+    color: white;
+    top: 30px;
+    transform-origin: center;
+    z-index: 1;
+  }
+
+  #noBtn {
+    background: black;
+    color: white;
+    top: 110px;
+    z-index: 2;
+  }
+
+  .hidden { display: none; }
+
+  .final-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, #ff2d6f, #7a0038);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    opacity: 0;
+    transition: opacity 1s ease;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .final-screen.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .final-title {
+    font-size: clamp(32px, 6vw, 60px);
+    font-weight: 900;
+    margin-bottom: 25px;
+  }
+
+  .final-sub {
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 500;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 600px;
+  }
+
+  .heart {
+    position: fixed;
+    font-size: 26px;
+    animation: floatUp 1600ms ease forwards;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to { transform: translateY(-350px) scale(1.6); opacity: 0; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Will You Be My Valentine? 💘</h1>
+  <div class="subtext" id="subText"></div>
+
+  <div class="stage">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 🙃</button>
+  </div>
+</div>
+
+<div class="final-screen" id="finalScreen">
+  <div class="final-title">Your Valentine Forever Jaan 💖</div>
+  <div class="final-sub">
+    More Surprises To Follow This Week<br>
+    Thank You For (Hopefully) Being A Little Patient With Me<br>
+    Keep Your Eyes Peeled :)
+  </div>
+</div>
+
+<script>
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const subText = document.getElementById("subText");
+  const finalScreen = document.getElementById("finalScreen");
+
+  let noClicks = 0;
+
+  const messages = [
+    "Are You Sure",
+    "Don't Be So Difficult",
+    "Come On Mamas Don't Do This To Me",
+    "I'll Deal With You In Physics 😡💋",
+    "Oh, I See How It Is",
+    "Please Jaan How Much More",
+    "You're Messing With The Wrong Guy...",
+    "Im Sorry Little One, You Leave Me With No Choice."
+  ];
+
+  noBtn.addEventListener("click", () => {
+    subText.textContent = messages[Math.min(noClicks, messages.length - 1)];
+    noClicks++;
+
+    const scale = Math.min(2.35, 1 + noClicks * 0.21);
+    yesBtn.style.transform = `translateX(-50%) scale(${scale})`;
+
+    const baseYesTop = 30;
+    const baseNoTop  = 120;
+    const pushDown = noClicks * 10;
+    const extraGap = noClicks * 18;
+
+    yesBtn.style.top = (baseYesTop + pushDown) + "px";
+    noBtn.style.top  = (baseNoTop + pushDown + extraGap) + "px";
+
+    const shrink = Math.max(0.18, 1 - noClicks * 0.13);
+    const jx = (Math.random() * 140) - 70;
+    const jy = (Math.random() * 60) - 30;
+    noBtn.style.transform = `translateX(-50%) translate(${jx}px, ${jy}px) scale(${shrink})`;
+    noBtn.style.opacity = Math.max(0.15, 1 - noClicks / (messages.length + 1));
+
+    if (noClicks >= messages.length) {
+      noBtn.classList.add("hidden");
+      setTimeout(() => {
+        finalScreen.classList.add("show");
+        spawnHeartsBurst(45);
+      }, 600);
+    } else {
+      spawnHeartsBurst(6);
+    }
+  });
+
+  yesBtn.addEventListener("click", () => {
+    finalScreen.classList.add("show");
+    spawnHeartsBurst(55);
+  });
+
+  function spawnHeartsBurst(count) {
+    for (let i = 0; i < count; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = ["💖","💘","💗","💓","💞"][Math.floor(Math.random()*5)];
+      heart.style.left = (Math.random() * 100) + "vw";
+      heart.style.top = (60 + Math.random() * 40) + "vh";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1700);
+    }
+  }
+</script>
+
+</body>
+</html>
